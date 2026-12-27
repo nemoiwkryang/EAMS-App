@@ -47,11 +47,28 @@
   </p>
 </details>
 
-**顶部工具栏**（快捷入口 · 凭据状态 · 缩放 · AI 侧栏 · 课程查询）
+**顶部工具栏与快捷入口**
 
 <p align="center">
   <img src="assets/preview-toolbar.png" alt="BetterEAMS 顶部工具栏：入口、凭据状态、缩放" width="860" />
 </p>
+
+| 快捷入口高亮：我的课表 | 课程查询打开时高亮 |
+| --- | --- |
+| <img src="assets/preview-tabs-timetable.png" alt="我的课表入口高亮" width="420" /> | <img src="assets/preview-tabs-course-active.png" alt="课程查询入口高亮" width="420" /> |
+
+**TechPie 免密登录状态**
+
+| 正在连接（读取凭据 + 注入 Cookie） | 凭据异常（可一键重试） |
+| --- | --- |
+| <img src="assets/preview-auth-loading.png" alt="正在连接 EAMS 教务系统" width="420" /> | <img src="assets/preview-auth-error.png" alt="TechPie 凭据异常，重新连接并刷新凭据" width="420" /> |
+
+<details>
+  <summary>展开查看刷新凭据成功提示（toast）</summary>
+  <p align="center">
+    <img src="assets/preview-auth-ready-toast.png" alt="toast：已通过 TechPie 刷新 EAMS 持久凭据" width="860" />
+  </p>
+</details>
 
 ## 目录结构
 
