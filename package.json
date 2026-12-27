@@ -1,0 +1,24 @@
+{
+  "name": "bettereams-desktop",
+  "version": "1.0.0",
+  "description": "Standalone Electron desktop client for ShanghaiTech EAMS with TechPie persistent authentication and automatic Maotechh/BetterEAMS userscript injection.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron --no-sandbox .",
+    "check-auth": "python3 -I src/python/techpie_bridge.py --check",
+    "update-bettereams": "mkdir -p \"$HOME/.config/bettereams-desktop\" && curl -fsSL https://raw.githubusercontent.com/Maotechh/BetterEAMS/main/userscripts/bettereams.user.js -o \"$HOME/.config/bettereams-desktop/bettereams.user.js\""
+  },
+  "keywords": [
+    "shanghaitech",
+    "eams",
+    "bettereams",
+    "techpie",
+    "electron"
+  ],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}

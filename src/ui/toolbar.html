@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BetterEAMS · TechPie</title>
+    <link rel="stylesheet" href="./toolbar.css" />
+    <link rel="stylesheet" href="./sidebar.css" />
+    <link rel="stylesheet" href="./course-query.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-row topbar-main">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span class="brand-name">BetterEAMS</span>
+        </div>
+
+        <div class="nav-controls">
+          <button id="btn-back" class="icon-btn" title="后退" disabled>←</button>
+          <button id="btn-forward" class="icon-btn" title="前进" disabled>→</button>
+          <button id="btn-reload" class="icon-btn" title="刷新当前页">↻</button>
+        </div>
+
+        <form id="url-form" class="url-form">
+          <input
+            id="url-input"
+            type="text"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="输入 EAMS 路径或 URL，例如 /eams/stdElectCourse.action"
+          />
+          <button type="submit" class="go-btn">前往</button>
+        </form>
+
+        <div class="status-pills">
+          <button
+            id="btn-bettereams"
+            class="pill pill-script"
+            title="点击检查 Maotechh/BetterEAMS 上游更新"
+          >
+            <span class="pill-dot"></span>
+            <span id="bettereams-label">BetterEAMS</span>
+          </button>
+
+          <button
+            id="btn-auth-refresh"
+            class="pill pill-auth"
+            title="点击强制从 TechPie 密钥环刷新 CAS/EAMS 凭据"
+          >
+            <span class="pill-dot"></span>
+            <span id="auth-label">TechPie 连接中</span>
+          </button>
+
+          <div class="zoom-controls" aria-label="缩放控制">
+            <button id="btn-zoom-out" class="icon-btn zoom-btn" title="缩小 (Ctrl -)">−</button>
+            <button id="btn-zoom-reset" class="zoom-value" title="重置为 100% (Ctrl 0)">100%</button>
+            <button id="btn-zoom-in" class="icon-btn zoom-btn" title="放大 (Ctrl +)">+</button>
+          </div>
+
+          <button
+            id="btn-ai-toggle"
+            class="pill pill-ai"
+            title="打开/关闭侧栏 AI 学业助手"
+          >
+            <span class="pill-dot"></span>
+            <span id="ai-toggle-label">AI 侧栏</span>
+          </button>
+
+          <button id="btn-devtools" class="pill pill-subtle" title="打开/关闭页面 DevTools">
+            DevTools
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-row topbar-tabs">
+        <nav class="quick-tabs" aria-label="EAMS 常用入口">
+          <button class="tab-btn" data-route="elect">选课入口</button>
+          <button class="tab-btn" data-route="home">EAMS 首页</button>
+          <button class="tab-btn" data-route="timetable">我的课表</button>
+          <button class="tab-btn" data-route="plan">培养方案</button>
+          <button class="tab-btn" data-route="exams">考试安排</button>
+          <button class="tab-btn" data-route="grades">成绩查询</button>
+          <button id="btn-course-panel" class="tab-btn tab-course" title="2026-2027 春季课程查询（BetterEAMS 风格搜索）">课程查询</button>
+        </nav>
+
+        <div id="toast-box" class="toast-box" hidden></div>
+      </div>
+    </header>
+
+    <main id="stage" class="stage">
+      <section class="status-card">
+        <div class="status-badge" id="stage-badge">TechPie 持久凭据通道</div>
+        <h1 id="stage-title">正在连接 EAMS 教务系统...</h1>
+        <p id="stage-detail">正在从本机 gnome-keyring 读取 TechPie 会话并校验 CAS 票据。</p>
+        <div class="stage-actions">
+          <button id="btn-stage-retry" class="primary-btn" hidden>重新连接并刷新凭据</button>
+        </div>
+      </section>
+    </main>
+
+    <aside id="ai-sidebar" class="ai-sidebar" hidden aria-label="AI 学业助手侧栏">
+      <div id="ai-resize-handle" class="ai-resize-handle" title="拖动调整侧栏宽度"></div>
+      <header class="ai-header">
+        <div class="ai-header-title">
+          <span class="brand-dot"></span>
+          <span>AI 学业助手</span>
+          <span id="ai-model-badge" class="ai-model-badge">未配置</span>
+        </div>
+        <div class="ai-header-actions">
+          <button id="btn-ai-new" class="icon-btn" title="新对话">＋</button>
+          <button id="btn-ai-settings" class="icon-btn" title="模型与端点设置">⚙</button>
+          <button id="btn-ai-close" class="icon-btn" title="收起侧栏">✕</button>
+        </div>
+      </header>
+
+      <div id="ai-context-bar" class="ai-context-bar">
+        <label class="ai-chip" title="注入 BetterEAMS 当前暂存与已选课表、个人归属与冲突检测">
+          <input type="checkbox" id="ctx-workspace" /> 暂存选课
+        </label>
+        <label class="ai-chip" title="注入 EAMS 个人计划完成情况（已修/在读/各模块学分缺口）">
+          <input type="checkbox" id="ctx-plan" /> 计划诊断
+        </label>
+        <label class="ai-chip" title="注入 2025 CS 培养方案">
+          <input type="checkbox" id="ctx-curriculum" /> 培养方案
+        </label>
+        <label class="ai-chip" title="注入 shanghaitech-updates 日程上下文">
+          <input type="checkbox" id="ctx-agenda" /> 日程
+        </label>
+        <span id="ai-context-status" class="ai-context-status"></span>
+      </div>
+
+      <div id="ai-messages" class="ai-messages">
+        <div class="ai-empty" id="ai-empty">
+          <h2>侧栏 AI 选课与学业助手</h2>
+          <p>
+            已联动 BetterEAMS 暂存选课、本学期 EAMS 开课表、CourseBench 详细评价与个人计划完成情况。
+          </p>
+          <div class="ai-quick-prompts">
+            <button
+              class="quick-prompt"
+              data-prompt="帮我诊断一下目前 BetterEAMS 里暂存和已选的课表：总学分、时间冲突、每门课的培养方案归属，以及选完后我的毕业缺口还差哪些？"
+            >📋 诊断当前暂存选课</button>
+            <button
+              class="quick-prompt"
+              data-prompt="结合我目前的计划完成情况缺口，帮我检索本学期 EAMS 实际开课里值得选的人文写作、创意与艺术或跨学科高口碑课程。"
+            >🔍 查本学期缺口开课</button>
+            <button
+              class="quick-prompt"
+              data-prompt="帮我查一下 CS110 和 CS181 在 CourseBench 上按老师拆分的评分与最新学生评价，对比一下本学期授课老师该怎么选？"
+            >⭐ 查课程与教师评价</button>
+            <button
+              class="quick-prompt"
+              data-prompt="对照我最新的 EAMS 计划完成情况与 2025 级 CS 培养方案，梳理我目前所有未满足的模块缺口，并给出下学期优先修课建议。"
+            >🎯 个人计划缺口比对</button>
+            <button
+              class="quick-prompt"
+              data-prompt="结合当前日程，我接下来两周最重要的 DDL 和考试有哪些？"
+            >📅 接下来两周 DDL</button>
+            <button
+              class="quick-prompt"
+              data-prompt="帮我查一下我当前暂存课表里每门课在 CourseBench 的评分、工作量和避坑建议。"
+            >⚖️ 评估暂存课口碑</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ai-toolbar-status" class="ai-toolbar-status" hidden></div>
+
+      <form id="ai-input-form" class="ai-input-form">
+        <div id="ai-attachments" class="ai-attachments" hidden></div>
+        <textarea
+          id="ai-input"
+          rows="2"
+          placeholder="问问课表、课程口碑、DDL、培养方案…（Enter 发送，Shift+Enter 换行）"
+        ></textarea>
+        <div class="ai-input-actions">
+          <label class="ai-attach-btn" title="添加图片（需模型支持 image 模态）">
+            🖼
+            <input id="ai-image-input" type="file" accept="image/*" hidden />
+          </label>
+          <button type="button" id="btn-ai-stop" class="ai-stop-btn" hidden>停止</button>
+          <button type="submit" id="btn-ai-send" class="ai-send-btn">发送</button>
+        </div>
+      </form>
+
+    </aside>
+
+
+    <section id="course-panel" class="course-panel" hidden aria-label="课程查询">
+      <header class="cq-header">
+        <div class="cq-header-title">
+          <span class="brand-dot"></span>
+          <span>课程查询</span>
+          <select id="cq-semester" class="cq-badge cq-semester-select" title="选择学期"></select>
+          <span id="cq-count" class="cq-count"></span>
+        </div>
+        <div class="cq-header-actions">
+          <button id="btn-cq-refresh" class="cq-btn" title="从教务重新抓取课程数据">刷新数据</button>
+          <button id="cq-clear" class="cq-btn subtle" title="清空搜索与筛选">清空筛选</button>
+          <button id="btn-cq-close" class="cq-btn subtle" title="关闭">✕</button>
+        </div>
+      </header>
+      <div class="cq-search-row">
+        <input id="cq-query" type="search" placeholder="搜课程、老师、拼音、首字母（如 xhyxt）、课号（如 ee150）、类别、院系…" autocomplete="off" spellcheck="false">
+        <span class="cq-hint">空格分词 · 全拼/首字母/模糊</span>
+      </div>
+      <div class="cq-controls">
+        <label class="cq-field"><span>课程类别</span><select id="cq-category"></select></label>
+        <label class="cq-field"><span>开课院系</span><select id="cq-college"></select></label>
+        <label class="cq-field"><span>学分</span><select id="cq-credit"></select></label>
+        <label class="cq-field"><span>星期</span><select id="cq-day"></select></label>
+        <label class="cq-field"><span>节次</span><select id="cq-period"></select></label>
+        <label class="cq-field"><span>排序</span>
+          <select id="cq-sort">
+            <option value="relevance">相关度</option>
+            <option value="name">课程名</option>
+            <option value="credit">学分</option>
+          </select>
+        </label>
+      </div>
+      <div id="cq-status" class="cq-status" hidden></div>
+      <div id="cq-list" class="cq-list"></div>
+    </section>
+
+  <div id="ai-settings-modal" class="ai-modal" hidden>
+    <div class="ai-modal-card">
+      <div class="ai-modal-head">
+        <h3>模型与端点设置</h3>
+        <button id="btn-ai-settings-close" class="icon-btn" title="关闭">✕</button>
+      </div>
+      <div class="ai-modal-body">
+        <label class="ai-field">
+          <span>Endpoint（OpenAI 兼容基础地址，默认 /v1）</span>
+          <input id="cfg-endpoint" type="text" spellcheck="false" placeholder="http://127.0.0.1:8317/v1" />
+        </label>
+        <label class="ai-field">
+          <span>API Key（留空表示不发送 Authorization）</span>
+          <input id="cfg-apikey" type="password" spellcheck="false" placeholder="sk-..." autocomplete="off" />
+        </label>
+        <label class="ai-field">
+          <span>协议（默认 Responses API）</span>
+          <select id="cfg-wire">
+            <option value="responses">Responses (/responses，默认)</option>
+            <option value="chat">Chat Completions (/chat/completions)</option>
+          </select>
+        </label>
+        <div class="ai-field-row">
+          <label class="ai-field ai-grow">
+            <span>模型</span>
+            <input id="cfg-model" type="text" list="cfg-model-list" spellcheck="false" placeholder="deepseek-v4.1-flash" />
+            <datalist id="cfg-model-list"></datalist>
+          </label>
+          <button id="btn-get-models" type="button" class="ai-modal-btn">Get Models</button>
+        </div>
+        <div id="models-status" class="ai-hint"></div>
+
+        <div class="ai-field-row">
+          <label class="ai-field ai-grow">
+            <span>Reasoning Effort</span>
+            <select id="cfg-effort"></select>
+          </label>
+          <label class="ai-field ai-grow">
+            <span>Reasoning Summary</span>
+            <select id="cfg-summary">
+              <option value="auto">auto</option>
+              <option value="concise">concise</option>
+              <option value="detailed">detailed</option>
+              <option value="none">none</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="ai-profile-box">
+          <div class="ai-profile-title">当前模型能力配置</div>
+          <div class="ai-field-row">
+            <label class="ai-field ai-grow">
+              <span>上下文窗口 (tokens)</span>
+              <input id="prof-context" type="number" min="1024" step="1024" />
+            </label>
+            <label class="ai-field ai-grow">
+              <span>最大输出 tokens</span>
+              <input id="prof-maxout" type="number" min="64" step="64" />
+            </label>
+          </div>
+          <div class="ai-profile-caps">
+            <div>
+              <span class="ai-caps-label">输入模态</span>
+              <div id="prof-modalities" class="ai-check-group">
+                <label><input type="checkbox" value="text" /> text</label>
+                <label><input type="checkbox" value="image" /> image</label>
+                <label><input type="checkbox" value="audio" /> audio</label>
+                <label><input type="checkbox" value="file" /> file</label>
+              </div>
+            </div>
+            <div>
+              <span class="ai-caps-label">支持的 effort</span>
+              <div id="prof-efforts" class="ai-check-group">
+                <label><input type="checkbox" value="off" /> off</label>
+                <label><input type="checkbox" value="minimal" /> minimal</label>
+                <label><input type="checkbox" value="low" /> low</label>
+                <label><input type="checkbox" value="medium" /> medium</label>
+                <label><input type="checkbox" value="high" /> high</label>
+                <label><input type="checkbox" value="xhigh" /> xhigh</label>
+                <label><input type="checkbox" value="max" /> max</label>
+              </div>
+            </div>
+          </div>
+          <label class="ai-field">
+            <span>能力备注</span>
+            <input id="prof-notes" type="text" spellcheck="false" />
+          </label>
+        </div>
+
+        <div class="ai-field-row">
+          <label class="ai-field ai-grow">
+            <span>Temperature</span>
+            <input id="cfg-temp" type="number" min="0" max="2" step="0.1" />
+          </label>
+          <label class="ai-field ai-grow">
+            <span>Max Output Tokens</span>
+            <input id="cfg-maxout" type="number" min="64" step="64" />
+          </label>
+        </div>
+        <label class="ai-check-inline">
+          <input id="cfg-stream" type="checkbox" /> 流式输出
+        </label>
+        <label class="ai-field">
+          <span>系统提示词</span>
+          <textarea id="cfg-system" rows="3" spellcheck="false"></textarea>
+        </label>
+      </div>
+      <div class="ai-modal-foot">
+        <button id="btn-ai-reset" type="button" class="ai-modal-btn subtle">恢复默认</button>
+        <span class="ai-grow"></span>
+        <button id="btn-ai-settings-cancel" type="button" class="ai-modal-btn subtle">取消</button>
+        <button id="btn-ai-settings-save" type="button" class="ai-modal-btn primary">保存设置</button>
+      </div>
+    </div>
+  </div>
+    <script src="./pinyin-table.js"></script>
+    <script src="./course-query.js"></script>
+    <script src="./toolbar.js"></script>
+    <script src="./sidebar.js"></script>
+  </body>
+</html>
