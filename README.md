@@ -21,16 +21,37 @@
 
 ### 预览
 
+**课程查询面板**
+
 | 按类别 + 学分排序 | 拼音首字母搜索（`xhyxt`） |
 | --- | --- |
 | <img src="assets/preview-course-query-filter.png" alt="筛选：专业必修，按学分排序" width="420" /> | <img src="assets/preview-course-query-pinyin.png" alt="拼音首字母 xhyxt 搜索信号与系统" width="420" /> |
 
 <details>
-  <summary>展开查看「完整时间 + 详情」</summary>
+  <summary>展开查看课程查询「完整时间 + 详情」</summary>
   <p align="center">
     <img src="assets/preview-course-query-detail.png" alt="展开卡片详情：完整时间、英文名、学时" width="860" />
   </p>
 </details>
+
+**AI 学业助手侧栏**
+
+| 空状态与快捷提问 | 暂存课表诊断（Markdown 表格 + 工具调用记录） |
+| --- | --- |
+| <img src="assets/preview-ai-sidebar.png" alt="AI 侧栏空状态与快捷提示" width="420" /> | <img src="assets/preview-ai-chat.png" alt="AI 侧栏对话：课程表诊断" width="420" /> |
+
+<details>
+  <summary>展开查看模型与端点设置弹窗</summary>
+  <p align="center">
+    <img src="assets/preview-ai-settings.png" alt="模型与端点设置：context window、模态、reasoning effort" width="860" />
+  </p>
+</details>
+
+**顶部工具栏**（快捷入口 · 凭据状态 · 缩放 · AI 侧栏 · 课程查询）
+
+<p align="center">
+  <img src="assets/preview-toolbar.png" alt="BetterEAMS 顶部工具栏：入口、凭据状态、缩放" width="860" />
+</p>
 
 ## 目录结构
 
